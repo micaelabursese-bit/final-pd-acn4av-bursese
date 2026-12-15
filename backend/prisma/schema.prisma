@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Rol {
+  admin
+  corredor
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  usuario   String   @unique
+  password  String
+  rol       Rol      @default(corredor)
+  foto      String?
+  pilotoId  Int?
+  piloto    Piloto?  @relation(fields: [pilotoId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Piloto {
+  id               Int        @id @default(autoincrement())
+  nombre           String
+  equipo           String     @default("Maggio Kart")
+  categoria        String     @default("Sin definir")
+  competencia      String     @default("Sin definir")
+  posicion         Int        @default(0)
+  puntos           Int        @default(0)
+  podios           Int        @default(0)
+  carrerasTotales  Int        @default(6)
+  carrerasCorridas Int        @default(0)
+  edad             Int?
+  peso             Float?
+  altura           Int?
+  foto             String?
+  usuarios         Usuario[]
+  metricas         Metrica[]
+  bitacora         Bitacora[]
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+}
+
+model Metrica {
+  id        Int      @id @default(autoincrement())
+  pilotoId  Int
+  piloto    Piloto   @relation(fields: [pilotoId], references: [id], onDelete: Cascade)
+  fecha     DateTime @db.Date
+  circuito  String
+  vueltas   Float[]
+  tempMotor Float[]
+  createdAt DateTime @default(now())
+}
+
+model Bitacora {
+  id         Int        @id @default(autoincrement())
+  pilotoId   Int
+  piloto     Piloto     @relation(fields: [pilotoId], references: [id], onDelete: Cascade)
+  fecha      DateTime   @db.Date
+  tipoSesion String    
+  comentario String
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+}
+
+model Carrera {
+  id       Int      @id @default(autoincrement())
+  nombre   String
+  circuito String
+  fecha    DateTime @db.Date
+}
+
+model Clasificacion {
+  id     Int    @id @default(autoincrement())
+  nombre String
+  equipo String
+  puntos Int
+}

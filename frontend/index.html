@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maggio Kart - Ingresar</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <form id="form-login">
+      <h1>Maggio Kart</h1>
+      <input id="usuario" placeholder="Usuario" autocomplete="username" required />
+      <input
+        id="password"
+        type="password"
+        placeholder="Contraseña"
+        autocomplete="current-password"
+        required
+      />
+      <p id="error-login" hidden></p>
+      <button type="submit">Ingresar</button>
+    </form>
+
+    <script type="module">
+      import { login, getSesion } from "./JS/auth.js";
+
+      // Si ya hay sesión, va directo a la app
+      if (getSesion()) window.location.href = "app.html";
+
+      const form = document.getElementById("form-login");
+      const error = document.getElementById("error-login");
+      const boton = form.querySelector("button");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        error.hidden = true;
+        boton.disabled = true;
+        boton.textContent = "Ingresando…";
+        try {
+          await login(
+            document.getElementById("usuario").value,
+            document.getElementById("password").value
+          );
+          window.location.href = "app.html";
+        } catch (err) {
+          error.textContent =
+            err.status === 401 || err.status === 400
+              ? "Usuario o contraseña incorrectos"
+              : err.message;
+          error.hidden = false;
+        } finally {
+          boton.disabled = false;
+          boton.textContent = "Ingresar";
+        }
+      });
+    </script>
+  </body>
+</html>
